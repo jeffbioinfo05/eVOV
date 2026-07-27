@@ -24,7 +24,7 @@ eVOV predicts which vertebrate species are likely detectable via environmental D
 
 ```bash
 # Clone / unzip the project
-cd radagast
+cd eVOV
 
 # Install Python dependencies
 pip install -r requirements.txt
