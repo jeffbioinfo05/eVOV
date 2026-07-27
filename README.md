@@ -1,4 +1,6 @@
 # 🧬 eVOV
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21625512.svg)](https://doi.org/10.5281/zenodo.21625512)
+
 
 **eDNA Vertebrate Occurrence Validator**
 
