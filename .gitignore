@@ -1,0 +1,7 @@
+data/build_cache/
+data/occurrence_index.json
+data/*.log
+__pycache__/
+*.pyc
+.env
+logs/

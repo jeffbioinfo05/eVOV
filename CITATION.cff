@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "eVOV: eDNA Vertebrate Occurrence Validator"
+abstract: >-
+  eVOV predicts which vertebrate species are likely detectable via
+  environmental DNA (eDNA) sampling at a given location in the Americas,
+  combining GBIF occurrence data with species-level ecological parameters
+  (aquatic association, body mass, water visit frequency) to produce ranked
+  detection probability scores, with strict biogeographic validation.
+type: software
+authors:
+  - given-names: Jeferson
+    family-names: Vidart Ramos
+    orcid: "https://orcid.org/0000-0002-0892-2806"
+    affiliation: "Universidade Federal de Mato Grosso do Sul (UFMS)"
+version: 1.0.0
+date-released: 2026-07-27
+license: MIT
+keywords:
+  - environmental DNA
+  - eDNA
+  - biodiversity
+  - vertebrates
+  - GBIF
+  - detection probability
+  - bioinformatics

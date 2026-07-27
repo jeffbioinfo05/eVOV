@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RADAGAST — Vertebrate Detection Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<!-- ── HEADER ─────────────────────────────────────── -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-hat" title="RADAGAST">🧙</span>
+      <div>
+        <span class="logo-title">RADAGAST</span>
+        <span class="logo-sub">Read-based Approach for Detecting Animals via Genomic Ambient Signals and Tracking</span>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="/api/docs" target="_blank">API</a>
+      <a href="https://github.com" target="_blank">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ── MAIN LAYOUT ────────────────────────────────── -->
+<main class="layout">
+
+  <!-- LEFT: controls -->
+  <aside class="panel panel-left">
+    <div class="panel-heading">Search Parameters</div>
+
+    <!-- Coordinates -->
+    <div class="field-group">
+      <label class="field-label">Center Coordinates</label>
+      <div class="coord-row">
+        <div class="input-box"><span class="input-tag">LAT</span><input id="lat" type="number" value="-20.45" step="0.0001" min="-56" max="83" /></div>
+        <div class="input-box"><span class="input-tag">LON</span><input id="lon" type="number" value="-54.60" step="0.0001" min="-168" max="-34" /></div>
+      </div>
+      <p class="hint">Click the map to set coordinates</p>
+    </div>
+
+    <!-- Radius -->
+    <div class="field-group">
+      <label class="field-label">Search radius: <strong id="radius-val">100</strong> km</label>
+      <input type="range" id="radius" class="slider" min="10" max="500" value="100" step="10" />
+      <div class="slider-ends"><span>10 km</span><span>500 km</span></div>
+    </div>
+
+    <!-- Taxonomic group -->
+    <div class="field-group">
+      <label class="field-label">Taxonomic Group</label>
+      <div class="group-tabs" id="group-tabs">
+        <button class="gtab active" data-group="all">All</button>
+        <button class="gtab" data-group="Mammals">🦣 Mammals</button>
+        <button class="gtab" data-group="Birds">🐦 Birds</button>
+        <button class="gtab" data-group="Reptiles">🦎 Reptiles</button>
+        <button class="gtab" data-group="Amphibians">🐸 Amphibians</button>
+        <button class="gtab" data-group="Fish">🐟 Fish</button>
+      </div>
+    </div>
+
+    <!-- Habitat filter -->
+    <div class="field-group">
+      <label class="field-label">Habitat</label>
+      <div class="radio-row">
+        <label class="radio-opt"><input type="radio" name="habitat" value="all" checked />All</label>
+        <label class="radio-opt"><input type="radio" name="habitat" value="aquatic" />Aquatic</label>
+        <label class="radio-opt"><input type="radio" name="habitat" value="terrestrial" />Terrestrial</label>
+      </div>
+    </div>
+
+    <!-- Top N -->
+    <div class="field-group">
+      <label class="field-label">Show top: <strong id="top-val">50</strong> <span class="dim">(all = leave at max)</span></label>
+      <input type="range" id="top" class="slider" min="10" max="500" value="50" step="10" />
+      <div class="slider-ends"><span>10</span><span>All (500)</span></div>
+    </div>
+
+    <button id="run-btn" class="btn-run">
+      <span>⚗️</span> Run Prediction
+    </button>
+
+    <div id="status" class="status hidden"></div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <div class="legend-title">Detection Score</div>
+      <div class="legend-row"><span class="dot dot-h"></span> 70–100 High detectability</div>
+      <div class="legend-row"><span class="dot dot-m"></span> 40–69 Moderate</div>
+      <div class="legend-row"><span class="dot dot-l"></span> 0–39  Low</div>
+      <div class="iucn-row">
+        <span class="badge iucn-lc">LC</span>
+        <span class="badge iucn-nt">NT</span>
+        <span class="badge iucn-vu">VU</span>
+        <span class="badge iucn-en">EN</span>
+        <span class="badge iucn-cr">CR</span>
+        <span class="badge iucn-dd">DD</span>
+      </div>
+    </div>
+
+    <!-- List validator upload -->
+    <div class="validator-box">
+      <div class="val-title">📋 Validate Species List</div>
+      <p class="hint">Upload a .txt with one species per line. RADAGAST will estimate occurrence probability for each near your selected location.</p>
+      <label class="upload-label" id="upload-label">
+        <input type="file" id="list-file" accept=".txt" />
+        <span id="upload-text">Choose .txt file</span>
+      </label>
+      <button id="validate-btn" class="btn-validate" disabled>Validate List</button>
+    </div>
+  </aside>
+
+  <!-- CENTER: map -->
+  <section class="panel-map">
+    <div id="map"></div>
+    <div class="map-coords" id="map-coords">—</div>
+  </section>
+
+  <!-- RIGHT: results -->
+  <aside class="panel panel-right">
+    <div class="results-head">
+      <div class="panel-heading">Results</div>
+      <button class="btn-export hidden" id="export-btn">⬇ CSV</button>
+    </div>
+
+    <div id="results-meta" class="results-meta hidden"></div>
+
+    <!-- Group breakdown bar -->
+    <div id="group-bar" class="group-bar hidden"></div>
+
+    <div id="results-list" class="results-list">
+      <div class="empty-state">
+        <div class="empty-icon">🗺️</div>
+        <p>Select a location on the map and click <strong>Run Prediction</strong></p>
+      </div>
+    </div>
+  </aside>
+
+</main>
+
+<!-- ── DETAIL MODAL ────────────────────────────────── -->
+<div id="modal" class="modal hidden">
+  <div class="modal-bg" id="modal-bg"></div>
+  <div class="modal-box">
+    <button class="modal-close" id="modal-close">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ── VALIDATION MODAL ───────────────────────────── -->
+<div id="val-modal" class="modal hidden">
+  <div class="modal-bg" id="val-modal-bg"></div>
+  <div class="modal-box modal-wide">
+    <button class="modal-close" id="val-modal-close">✕</button>
+    <div id="val-modal-body"></div>
+  </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
